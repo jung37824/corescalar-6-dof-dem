@@ -1,0 +1,25 @@
+CoreScalar 6-DOF Native C++17 SDK — Benchmark & Interface Publication License
+Copyright (c) 2026 CoreScalar Inc. All rights reserved.
+
+1. Permitted Use of Published Artifacts:
+   The benchmark datasets (JSON/CSV), charts (PNG), documentation (README.md),
+   and public C interface header (include/cs_6dof.h) in this repository may be
+   viewed, referenced, and cited for technical evaluation and academic or
+   engineering attribution with proper credit to CoreScalar Inc.
+
+2. Proprietary Engine & Intellectual Property:
+   The CoreScalar 6-DOF simulation engine, underlying mathematical formulations,
+   compiled binary libraries (Commercial Pro and Serialized Evaluation builds),
+   and associated tooling are proprietary and patent-pending intellectual property
+   of CoreScalar Inc. No license to use, copy, modify, reverse engineer,
+   decompile, or redistribute the engine or binaries is granted by this repository.
+
+3. Evaluation & Commercial Licensing:
+   Access to serialized Native C++17 evaluation packages or commercial production
+   licenses is governed by a separate Evaluation Agreement or Commercial License
+   Agreement executed with CoreScalar Inc.
+
+4. Contact:
+   CoreScalar Inc.
+   Email   : k.jung@corescalar.com
+   Website : https://corescalar.com

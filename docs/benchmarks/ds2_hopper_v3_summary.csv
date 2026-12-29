@@ -1,0 +1,7 @@
+engine,mode,geometry,discharged_end,t20_s,t80_s,mdr_20_80_kg_s,max_body_pen_um,max_wall_pen_um,max_penetration_um,wall_time_s,diverged
+CoreScalar_DEM,dt_1e-03s,Analytical hollow cone,200,0.11,0.24,0.2308,0.0,0.0,0.0,30.148,False
+CoreScalar_DEM,dt_2e-03s,Analytical hollow cone,200,0.11,0.24,0.2308,0.0,0.0,0.0,18.927,False
+MuJoCo_Newton,dt_2e-04s,24-facet tangent cone,200,0.12,0.23,0.2727,575.36,306.69,575.36,4.404,False
+MuJoCo_Newton,dt_1e-03s,24-facet tangent cone,200,0.1,0.21,0.2727,614.77,745.34,745.34,1.185,False
+LAMMPS_Gran,dt_5e-05s,Region union cone+bin,0,0.0,0.0,0.0,nan,nan,nan,2.311,True
+LAMMPS_Gran,dt_1e-03s,Region union cone+bin,0,0.0,0.0,0.0,nan,nan,nan,0.607,True

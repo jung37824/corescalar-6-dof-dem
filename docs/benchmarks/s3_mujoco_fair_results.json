@@ -1,0 +1,50 @@
+[
+  {
+    "engine": "MuJoCo_Newton",
+    "mode": "dt_2e-03s_margin0.8mm",
+    "lift_z_mm": 15.0,
+    "grasp_ok": false,
+    "max_penetration_um": 189.18,
+    "ms_per_frame": 0.08
+  },
+  {
+    "engine": "MuJoCo_Newton",
+    "mode": "dt_2e-03s_squeeze0.4mm",
+    "lift_z_mm": 15.0,
+    "grasp_ok": false,
+    "max_penetration_um": 200.0,
+    "ms_per_frame": 0.082
+  },
+  {
+    "engine": "MuJoCo_CG",
+    "mode": "dt_2e-03s_margin0.8mm",
+    "lift_z_mm": 15.0,
+    "grasp_ok": false,
+    "max_penetration_um": 189.18,
+    "ms_per_frame": 0.085
+  },
+  {
+    "engine": "MuJoCo_CG",
+    "mode": "dt_2e-03s_squeeze0.4mm",
+    "lift_z_mm": 15.0,
+    "grasp_ok": false,
+    "max_penetration_um": 200.0,
+    "ms_per_frame": 0.073
+  },
+  {
+    "engine": "MuJoCo_PGS",
+    "mode": "dt_2e-03s_margin0.8mm",
+    "lift_z_mm": 15.0,
+    "grasp_ok": false,
+    "max_penetration_um": 189.18,
+    "ms_per_frame": 0.109
+  },
+  {
+    "engine": "MuJoCo_PGS",
+    "mode": "dt_2e-03s_squeeze0.4mm",
+    "lift_z_mm": 15.0,
+    "grasp_ok": false,
+    "max_penetration_um": 200.0,
+    "ms_per_frame": 0.099
+  }
+]

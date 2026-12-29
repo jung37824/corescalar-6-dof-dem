@@ -1,221 +1,179 @@
-# CoreScalar 6-DOF Physics Engine — Native C++17 SDK & Official Benchmarks (v3.6.3)
+# CoreScalar DEM Engine (`cs_dem` v1.0.0)
 
-**Strict Non-Penetrating (`0.0000 mm`) Polydisperse 6-DOF Rigid-Body Contact & Coulomb Friction Engine**
+**[English](README.md) | [한국어 (Korean)](README_KR.md)**
 
-**CoreScalar 6-DOF** is a compact, standalone **Native C++17 shared library (`55 KB` Commercial Pro / `71 KB` Serialized Evaluation)** exposing a clean **6-symbol C99 ABI** with **zero C++ standard library runtime dependencies** (`libc` and `libm` only; no `libstdc++`, no `libgcc_s`). It is engineered for high-load robotics manipulation, discrete element modeling (DEM), and digital twin simulations requiring strict mathematical non-penetration under high-velocity impacts and high mass/inertia contrasts.
+**Deterministic, Zero-Heap, Pure C99 Hard-Contact (`0.0000 mm`) 6-DOF Discrete Element Method (DEM) & Granular-Tool Interaction OEM Kernel**  
+Developed by **CoreScalar Inc.** *(NVIDIA Inception Program Member)* | Patent Pending
 
-This repository publishes the **public C99 ABI header**, **verified MuJoCo 4.1.0 benchmark datasets**, **Native C++17 Pro-vs-Evaluation audit reports**, and **visualizations**.
+[![Language](https://img.shields.io/badge/Language-ISO%20C99%20(Strict)-blue.svg)](#product-profiles--verified-architecture-guarantees)
+[![ABI](https://img.shields.io/badge/Public%20ABI-15%20Symbols%20(v1.0.0)-blue.svg)](#public-c99-abi--oem-integration)
+[![Heap](https://img.shields.io/badge/Dynamic%20Heap-0%20Bytes%20(Audited)-brightgreen.svg)](#product-profiles--verified-architecture-guarantees)
+[![Stack](https://img.shields.io/badge/Max%20Stack-752%20B%20(%E2%89%A4%201%20KB)-brightgreen.svg)](#product-profiles--verified-architecture-guarantees)
+[![Non-Penetration](https://img.shields.io/badge/FP64%20Audit-0.0000%20mm%20Non--Penetration-brightgreen.svg)](#executive-benchmark-summary-google-colab-x86_64-2-vcpu-external-fp64-auditor)
+[![SIL Gate](https://img.shields.io/badge/SIL%20Verification-12%2F12%20PASS-brightgreen.svg)](#software-in-the-loop-sil-verification-1212-pass-2424-audit-gates)
 
-> **IP & Evaluation Notice:** CoreScalar 6-DOF is proprietary, patent-pending software developed by **CoreScalar Inc.** This public repository contains **benchmark results, charts, and the public C ABI interface header only** (no engine source code or prebuilt binaries). Qualified engineering teams may request a serialized, AES-256 encrypted evaluation package at **k.jung@corescalar.com**.
+> **Core Technology Overview:**  
+> `CoreScalar DEM Engine` replaces global $6N \times 6N$ sparse contact matrices, dynamic heap containers, and soft-spring penalty overlap with CoreScalar's proprietary **analytical scalar-vector contact formulation** and **continuous-time non-penetrating hard-contact solver**. It executes strictly inside a caller-owned, 64-byte aligned static memory arena (`0 B` runtime heap, `0 B` `.data/.bss`, `100 KB` Linux shared library) with independent FP64 verification of **`0.0000 mm` non-penetration** across spheres, capsules, multi-sphere clumps, and industrial kinematic boundaries.
 
----
-
-## Key Highlights
-
-* **Ultra-Compact Native C++17 Binary (`55 KB` Pro / `71 KB` Eval):** Compiled with `-std=c++17 -O3 -fno-fast-math -fno-exceptions -fno-rtti -fvisibility=hidden`. Exports **strictly 6 C99 ABI symbols** with **zero `libstdc++` or `libgcc_s` dependencies** for frictionless deployment on Linux x86_64, containers, and Python (`ctypes`) pipelines.
-* **Strict `0.0000 mm` Non-Penetration Across All Substeps:** Verified by an independent exact $O(N^2)$ substep-level clearance audit across all 9 test grids (Stages 1–3, up to **512 spheres / 3,072 DOFs**). Under identical scenes, MuJoCo 4.1.0 penetrates `1.17–3.67 mm` even at `16x` substeps (`1.47–16.27 mm` at `4x` substeps), while CG diverges up to `26,258 mm`.
-* **Up to `12.24x` Faster than MuJoCo Newton-16x & `7.86x` Faster than PGS-16x:** On monodisperse high-load compression/shear (Stage 1) and oblique impact (Stage 2), `CoreScalar v3.6.3-Fast` outperforms MuJoCo 16x across all tested grids (`2.67x–7.86x` vs. PGS-16x; `3.46x–12.24x` vs. Newton-16x) and outperforms `MuJoCo PGS-4x` on 5 of 6 grids while maintaining strict zero penetration.
-* **Polydisperse Stability Under `10.65x` Mass / `51.54x` Inertia Contrast:** Handles constant-density mixed-radius spheres ($R \in [25, 55]\text{ mm}$) under high-velocity oblique impact with `0.0000 mm` penetration and zero numerical blow-up.
-* **Bit-Exact Pro vs. Evaluation Parity & Zero Per-Frame Heap Allocation:** Persistent $O(N)$ internal workspace buffers eliminate per-frame heap allocation; Commercial Pro and Serialized Evaluation builds produce **15/15 bit-exact identical trajectories** across all stages.
-
-![CoreScalar 6-DOF v3.6.3 Overview](docs/charts/overview_512_spheres.png)
-
----
-
-## Native C++17 Editions & Packaging Architecture
-
-CoreScalar 6-DOF v3.6.3 is built from a unified C++17 codebase into separate **Commercial Pro** and **Serialized Evaluation** shared libraries:
-
-| Edition | Available Presets | Binary Size (Linux x86_64) | Runtime Dependencies | Limits & Delivery |
-| :--- | :--- | :---: | :--- | :--- |
-| **Commercial Pro** | `Dual`, `Fast`, `Strict` | `55.3 KB` (`55,256 B`) | `libc`, `libm` only | Unlimited time, frames, and bodies; zero license overhead |
-| **Serialized Evaluation (PoC)** | `Dual`, `Fast`, `Strict` | `71.8 KB` (`71,800 B`) | `libc`, `libm` only | Configurable time window (default `30 days`), frame quota (default `100,000 frames/process`), and body cap (default `4,096 bodies`); delivered in serialized AES-256 encrypted packages with SHA-256 checksums |
-
-* **`Fast` Preset (Default):** High-throughput configuration delivering `0.0000 mm` penetration with optimal wall-clock performance across all stages.
-* **`Strict` Preset:** High-precision rotational dynamics configuration for tight angular-velocity fidelity under severe oblique impacts.
-* **`Dual` Build:** Bundles both `Fast` and `Strict` presets selectable at context creation time via `cs6dof_create(CS6DOF_PRESET_FAST | CS6DOF_PRESET_STRICT)`.
+> **IP Protection & On-Request Encrypted Binary Notice:**  
+> `CoreScalar DEM Engine` is proprietary, patent-pending OEM software developed by **CoreScalar Inc.** To protect pending patent intellectual property, **no core engine source code or prebuilt binaries are hosted in this public repository.** This repository publishes verified real-dataset and competitor benchmarks (JSON/CSV), 300 DPI performance charts, the frozen 15-symbol public C99 ABI headers (`include/`), pure-ABI OEM language bindings (`bindings/cpp`, `bindings/python`), and standalone integration examples (`examples/`).  
+> Qualified industrial, robotics, aerospace, heavy-equipment, and CAE engineering teams may request a **serialized, AES-256 encrypted evaluation binary package** (`Linux x86_64`, `Linux ARM64/Jetson`, `Windows x64`, or embedded RTOS/CUDA builds) at **`k.jung@corescalar.com`**. See [`SECURITY_AND_EVALUATION.md`](SECURITY_AND_EVALUATION.md).
 
 ---
 
-## Public C99 ABI Integration Overview
+## Executive Benchmark Summary (Google Colab x86_64, 2 vCPU, External FP64 Auditor)
 
-The full black-box header is provided in [`include/cs_6dof.h`](include/cs_6dof.h). Only **6 C symbols** are exported by the shared library:
+All competitor benchmarks were executed under identical initial-state JSONs and matched material parameters against **MuJoCo 4.2.0** (`Newton`, `CG`, `PGS`) and **LAMMPS GRANULAR** (`7 Feb 2024 - Update 1`), and scored independently by an engine-agnostic FP64 geometric auditor (`external_fp64_auditor.py`, 6/6 unit tests PASS). Both CoreScalar strengths and known physical trade-offs are reported transparently.
+
+### 1. Real & Public Dataset Verification (`DS-3` MFiX-DEM 6-DOF & `DS-2` PLA Conical Hopper)
+
+![Real & Public Dataset Verification](docs/charts/fig1_real_dataset_accuracy.png)
+
+| Benchmark Suite | CoreScalar DEM v1.0.0 | MuJoCo 4.2.0 | LAMMPS GRANULAR | Engineering Takeaway |
+| :--- | :---: | :---: | :---: | :--- |
+| **DS-3 60-Sphere Gravity Box** *(Zenodo 19691595, 1,500 frames)* | RMSE **`2.93–3.04 mm`**, Pen **`0.00 um`**, Load Err **`1.25%`** | RMSE `3.55–3.93 mm`, Pen `63.0–82.7 um`, Load Err `4.92–20.84%` | RMSE `2.63–2.87 mm`, Pen `56.8–60.5 um`, Load Err `2.10–9.85%` | Lowest floor-load equilibrium error & strict `0.00 um` separation; lower RMSE than MuJoCo. |
+| **DS-2 PLA Conical Hopper** *(PMC9837167, `N=200`, `1.0 s`)* | `200/200` discharged, `MDR 0.2308 kg/s` (dt-invariant), Pen **`0.00 um`** | `200/200` discharged, `MDR 0.2727 kg/s`, Pen **`575–745 um`** | **Diverged** (`region union` seam escape) | Analytical hollow frustum boundary maintains `0.00 um` wall/particle clearance. |
+| **DS-3 1-Sphere 45° Oblique Bounce** *(e=0.90 soft-spring ref)* | Spin err **`20.2%`**, Pen **`0.00 um`**, normal `v_z` damped (`+0.30` vs `+1.27 m/s`) | Spin err `64.4%`, Pen `684 um`, `v_z = +1.275 m/s` | Spin err `45.2%`, Pen `684 um`, `v_z = +1.272 m/s` | Superior friction-spin coupling & `0.00 um` gap; **known trade-off:** higher normal rebound damping on highly elastic (`e ≥ 0.90`) soft-spring bounces. |
+
+---
+
+### 2. Hard-Contact Industrial Stress Suites (High-Speed 3-Shape, 100:1 Mass Ratio, 100 Hz Gripper)
+
+![Hard-Contact Stress Benchmarks](docs/charts/fig2_stress_penetration_stability.png)
+
+| Stress Scenario | CoreScalar DEM v1.0.0 (`dt = 2 ms`) | MuJoCo 4.2.0 (`Newton / CG / PGS`) | LAMMPS GRANULAR |
+| :--- | :--- | :--- | :--- |
+| **S1. 3-Shape Drop (`v0 = -4 m/s`, `N=48`)** *(Sphere + Capsule + 2-Sphere Clump)* | **`0.00 um`** (0 div, `2.11 s` @ `2 ms`, `1.46 s` @ `1 ms`) | `2 ms`: **`3,327–3,333 um`** (`0.04–0.06 s`)<br>`0.5 ms`: **`1,452–1,453 um`** (`0.14–0.33 s`) | N/A *(spheres only)* |
+| **S1. Extreme Impact (`v0 = -20 m/s`, `N=48`)** | **`0.00 um`** (0 div, `1.46 s` @ `2 ms`) | `2 ms`: **3/3 NaN DIVERGED**<br>`0.5 ms`: Nwt `2,446 um`, CG `19,478 um`, PGS **NaN** | N/A *(spheres only)* |
+| **S2. 100:1 Mass / 4:1 Radius Stack (`N=18`)** *(Ref Floor Weight `42.365 N`)* | **`0.00 um`**, `Fz = 42.3647 N` (**`0.000%` err**, `0.441 s`) | `2 ms`: `99.4 um`, `0.81–2.71%` err (`0.04–0.07 s`)<br>`0.5 ms`: `26.5 um`, `0.11–0.77%` err (`0.12–0.21 s`) | `0.1 ms`: `392.3 um`, `0.000%` err (`0.450 s`)<br>`2 ms`: **DIVERGED** |
+| **S3. 2-Jaw OBB Gripper Co-Sim (`100 Hz`)** *(Target Lift `> 40 mm`, Budget `10 ms/frame`)* | **LIFT PASS (`57.56 mm`)**, **`0.00 um`**, **`0.149 ms/frame`** (67× RT margin) | `margin=0 / 0.8 mm / squeeze`: **Slipped (`15.00 mm`)**, `51–200 um` pen *(mocap lacks native velocity-friction injection)* | N/A *(no kinematic OBB jaw)* |
+
+---
+
+### 3. Scalability (`N = 256` to `4,096`), Memory Footprint & Bitwise Determinism
+
+![Scalability and Penetration Audit](docs/charts/fig3_scaling_throughput.png)
+
+![Embedded Memory, Binary Size and Determinism](docs/charts/fig4_memory_footprint.png)
+
+| Scale (`N`, `T=0.10 s`) | CoreScalar `CPU_C99` (`dt=2.5 ms`) | MuJoCo 4.2 `Newton` (`dt=2.5 ms`) | LAMMPS GRANULAR (`0.2 ms` / `2.5 ms`) |
+| :---: | :--- | :--- | :--- |
+| **`256`** | `0.632 s` · **`0.00 um`** · RSS `31.9 MB` *(Arena `0.43 MB`)* | `0.663 s` · `5,140.5 um` · RSS `71.2 MB` | `0.442 s` (`514.1 um`, RSS `48.1 MB`) / `2.5 ms` **DIV** |
+| **`1,024`** | **`2.742 s`** · **`0.00 um`** · RSS **`33.4 MB`** *(Arena `1.43 MB`)* | `45.499 s` · `7,287.3 um` · RSS `207.0 MB` | **`0.562 s`** (`911.1 um`, RSS `49.3 MB`) / `2.5 ms` **DIV** |
+| **`4,096`** | **`16.111 s`** · **`0.00 um`** · RSS **`40.7 MB`** *(Arena `5.69 MB`)* | **TIMEOUT (`> 180 s`)** | **`1.115 s`** (`2,306.6 um`, RSS `51.9 MB`) / `2.5 ms` **DIV** |
+
+- **CoreScalar vs. MuJoCo:** Scales nearly linearly $O(N)$ — **16.6× faster at `N = 1,024`**, **6.2× lower Peak RSS**, **526× smaller deployable binary (`100 KB` `.so` vs. `51.5 MB` package)**, and completes `N = 4,096` in `16.1 s` with `0.00 um` penetration where MuJoCo times out (`> 180 s`).
+- **CoreScalar vs. LAMMPS:** For pure spherical beds at small explicit timesteps (`0.2 ms`), LAMMPS achieves higher raw throughput (`1.12 s` at `N = 4,096`), but allows up to `2.31 mm` overlap (23% of particle radius) and diverges immediately at macro-timesteps (`2.5 ms`).
+- **Bitwise Determinism (`SHA-256` Audited):** 100% bit-exact across dirty arena scrubs (`0xAA` vs. `0x55`) on `CPU_C99`, `CPU_MT` (`T=1` vs. `T=2/4`), and `CUDA_EMU` (strict IEEE-754 FP32).
+
+---
+
+## Product Profiles & Verified Architecture Guarantees
+
+| Feature / Specification | **Tier 1 Lite** (`libcs_dem_lite`) | **Tier 1 Pro** (`libcs_dem_cpu`) | **Tier 2A MT / 2B CUDA** (`libcs_dem_mt` / `cuda`) |
+| :--- | :--- | :--- | :--- |
+| **Target Deployment** | Edge / HIL / Embedded RTOS / Robotics | Industrial Digital Twins / CAE / Co-Sim | Multi-Core Servers (`>= 4` cores) / NVIDIA GPUs |
+| **Static Arena Footprint (64B Aligned)** | **`494.75 KB`** (`N=512`, `B=32`) | **`7.40 MB`** (`N=8,192`, `B=128`) | Caller-owned static host + persistent GPU arena |
+| **Linux x86_64 `.so` Binary Size** | **`100.1 KB`** (`102,600 B`) | **`100.1 KB`** (`102,600 B`) | **`112.5 KB`** (MT) / **`152.9 KB`** (CUDA_EMU) |
+| **Dynamic Heap Allocations** | **`0 B`** *(`--wrap` audited)* | **`0 B`** *(`--wrap` audited)* | **`0 B`** host runtime heap (`0` per-frame `cudaMalloc`) |
+| **Static `.data + .bss` Globals** | **`0 B`** *(100% re-entrant)* | **`0 B`** *(100% re-entrant)* | **`0 B`** *(100% re-entrant)* |
+| **Peak Per-Function Stack** | **`752 B`** *(Limit `≤ 1,024 B`)* | **`752 B`** *(Limit `≤ 1,024 B`)* | **`752 B`** *(Limit `≤ 1,024 B`)* |
+| **Exported C99 ABI Symbols** | Strictly **`15`** (`CS_DEM_1.0`) | Strictly **`15`** (`CS_DEM_1.0`) | Strictly **`15`** (`CS_DEM_1.0`) |
+| **Hardening & Dependencies** | Full RELRO + BIND_NOW, `libc`/`libm` only | Full RELRO + BIND_NOW, `libc`/`libm` only | Full RELRO + BIND_NOW, zero `libstdc++` |
+| **Supported Shapes & Boundaries** | Sphere, Capsule, Clump (2–8); Plane, Cylinder/Cone, Capsule, OBB | Full shapes + 6-axis reaction wrench + anisotropic fluid/vortex drag | Identical ABI + independent FP64 clearance audit |
+
+### Software-in-the-Loop (SIL) Verification (`12/12 PASS`, `24/24` Audit Gates)
+All 12 industrial SIL scenarios (`SIL-01` through `SIL-12`) pass with zero warnings (`-std=c99 -O3 -fno-fast-math -Wall -Wextra -Werror -pedantic`), zero heap calls (`--wrap` C and `new/delete` C++17 hooks), and `0.0000 mm` FP64 clearance:
+- `SIL-01..03, 09`: Mixed 3-shape high-speed drop, 100:1 mass-ratio / 4:1 radius-ratio stack (`0.000%` load error), bounce/friction/cohesion laws, dirty-arena (`0xAA`/`0x55`) SHA-256 determinism.
+- `SIL-04..08`: Conical hopper & angle of repose, rotating drum with 4 lifters (`1.03%` reaction error), wet cohesive powder arching & tensile lift, excavator/gripper co-simulation with Stale-Hold runaway guard (`0.0000 mm`), meshless anisotropic fluid/vortex drag.
+- `SIL-10..12`: `N = 4,096` polydisperse 3-shape cross-backend audit (`CPU_C99 / CPU_MT / CUDA_EMU`), 36-case ABI/NaN/Inf/capacity/license fault-injection matrix (`0` crashes) + `30 m/s` extreme impact, 500-frame long-horizon drift (`0.000%`) & ROS 2 / Unity / ESKF zero-copy bridge invariance.
+
+---
+
+## Public C99 ABI & OEM Integration
+
+The frozen public headers (`include/cs_dem.h`, `include/cs_dem_presets.h`, `include/cs_dem_cosim_bridge.h`) comply with the **CoreScalar 7-Engine Common ABI** (coexisting in a single translation unit with `cs_nav`, `cs_ins`, `cs_io`, `cs_leo`, `cs_adcs`, and `cs_path` with zero symbol or macro collisions).
 
 ```c
-#include "cs_6dof.h"
+#include "cs_dem.h"
+#include "cs_dem_presets.h"
 
-const char*   cs6dof_version_string(void);
-cs6dof_ctx_t* cs6dof_create(int32_t preset);
-void          cs6dof_destroy(cs6dof_ctx_t* ctx);
-int32_t       cs6dof_get_info(const cs6dof_ctx_t* ctx, cs6dof_engine_info_t* out_info);
+/* 1. Query exact 64-byte aligned arena size (0 B dynamic heap) */
+cs_dem_cfg_t cfg;
+cs_dem_mat_pair_t mat;
+cs_dem_field_cfg_t fld;
+cs_dem_apply_preset(CS_DEM_PRESET_HOPPER_POWDER, &cfg, &mat, &fld);
 
-/* Polydisperse 6-DOF frame step (per-body radii, masses, and linear/angular damping) */
-int32_t cs6dof_step_frame(
-    cs6dof_ctx_t* ctx, int32_t n_bodies,
-    double* x, double* v, double* omega, const double* f_ext,
-    double box_w_x, double box_w_y,
-    const double* radii, const double* masses, double mu,
-    const double* c_lin, const double* c_ang,
-    double dt_frame, int32_t substeps, double margin_dist, int32_t max_passes,
-    double* x_substeps_out, cs6dof_step_stats_t* out_stats
-);
+size_t bytes = cs_dem_workspace_size(&cfg);
+/* Allocate caller-owned 64B-aligned static buffer & initialize */
+cs_dem_ctx_t *ctx = NULL;
+cs_dem_init(arena_buf, bytes, &cfg, &license_blob, &ctx);
 
-/* Monodisperse convenience entry point (reuses internal cached property buffers) */
-int32_t cs6dof_step_frame_uniform(
-    cs6dof_ctx_t* ctx, int32_t n_bodies,
-    double* x, double* v, double* omega, const double* f_ext,
-    double box_w_x, double box_w_y,
-    double radius, double mass, double mu, double c_lin, double c_ang,
-    double dt_frame, int32_t substeps, double margin_dist, int32_t max_passes,
-    double* x_substeps_out, cs6dof_step_stats_t* out_stats
-);
+/* 2. Register material pairs, field, bodies, and kinematic boundaries */
+cs_dem_set_material_pair(ctx, 0, 0, &mat);
+cs_dem_set_field(ctx, &fld);
+cs_dem_set_bodies(ctx, bodies, n_bodies);
+cs_dem_set_boundaries(ctx, boundaries, n_boundaries);
+
+/* 3. Step deterministic frame & read 6-axis boundary reaction wrenches */
+cs_dem_step_frame(ctx, &state_soa, 0.01 /* dt_frame_s */, 5 /* substeps */,
+                  wrenches_out, &stats_out);
 ```
 
-Evaluation packages also include a zero-boilerplate Python `ctypes` loader (`python/corescalar_6dof_loader.py`) and the full MuJoCo comparison harness (`public/benchmark_corescalar_vs_mujoco_6dof_v3.py`).
+- **Language Bindings Included:** Zero-heap C++17 RAII header (`bindings/cpp/cs_dem_raii.hpp`, `new=0, del=0`) and zero-dependency Python 3 `ctypes` wrapper (`bindings/python/corescalar_dem.py`, optional NumPy zero-copy view).
+- **Co-Simulation Bridges (`include/cs_dem_cosim_bridge.h`):** Header-only adapters for **ROS 2**, **MuJoCo**, **Unity** (left-handed Y-up conversion with power/norm preservation), and **ESKF NED↔ENU** with Stale-Hold kinematic runaway protection.
 
 ---
 
-## Native C++17 Binary Audit & Pro-vs-Evaluation Verification
-
-Both **Commercial Pro (`libcs_6dof_pro.so`)** and **Serialized Evaluation (`libcs_6dof_eval_*.so`)** builds were audited and cross-checked across all 9 benchmark grids (15 preset/grid combinations + warmup = `277` frames):
-
-* **Numerical Equivalence:** `0.00e+00 mm` `COM_z` and `0.00e+00 rad/s` `RMS |ω|` difference against the reference v3.6.3 implementation across Stages 1–3; **15/15 bit-exact match** between Pro and Evaluation binaries.
-* **Substep Penetration Audit:** **`0.0000 mm`** across every substep of all 15 runs.
-* **Binary & Symbol Hygiene:** Strictly 6 exported C ABI symbols (`nm -D --defined-only`), zero `libstdc++` / `libgcc_s` links (`ldd`), and verified license enforcement (expiration, clock-rollback guard, frame quota, body cap, preset isolation, and tamper detection).
-
-![Native C++17 Pro vs Eval Parity & Footprint](docs/charts/cpp17_pro_vs_eval_parity.png)
-
-Full verification records are available in [`docs/benchmarks/cpp17_native_audit_v3_6_3.json`](docs/benchmarks/cpp17_native_audit_v3_6_3.json) and [`docs/benchmarks/cpp17_pro_vs_eval_v3_6_3.csv`](docs/benchmarks/cpp17_pro_vs_eval_v3_6_3.csv).
-
----
-
-## Head-to-Head Benchmark Protocol vs. MuJoCo 4.1.0
-
-| Parameter | Configuration |
-| :--- | :--- |
-| **Baseline Engine** | MuJoCo `4.1.0` (Native C, `<freejoint/>`, `condim="3"`, `integrator="implicitfast"`, `cone="pyramidal"`, `iterations="100"`, `tolerance="1e-6"`) |
-| **MuJoCo Stability Rule** | Stability-compliant `solref` enforcing official bound `timeconst >= 2 * dt_sub` at `1x`, `4x`, and `16x` substeps |
-| **CoreScalar Modes** | `v3.6.3-Fast` (default high-throughput preset) and `v3.6.3-Strict` (high-precision rotational preset) |
-| **Timing Method** | Median of 3 runs after full warmup; broadphase included inside wall-clock timers |
-| **Penetration Audit** | Independent exact $O(N^2)$ clearance check on **every internal substep** (excluded from wall-clock timers) |
-| **Scope Disclosure** | Sphere-specialized 6-DOF solver (CoreScalar) vs. general-purpose 6-DOF multibody engine (MuJoCo) |
-
----
-
-## Stage 1 — Monodisperse 6-DOF Compression + Lateral Shear
-
-* **Setup:** `dt = 2.0 ms`, `mu = 0.5`, 25 frames (`T = 50 ms`), top press `Fz = -220 N` + lateral shear `Fx = +120 N/body`, `R = 40 mm`, `m = 1.0 kg`. CoreScalar (`1x`) vs. MuJoCo (`1x / 4x / 16x`).
-
-| Grid ($N$ / DOFs) | Mode | Median (ms) | ms/Frame | Max Penet. | COM_z | RMS $\|\omega\|$ | vs. PGS-16x | vs. Newton-16x |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **5×5×5** (125 / 750) | MuJoCo PGS (4x) | 78.4 ms | 3.13 ms | 1.5211 mm | 177.15 mm | 28.50 r/s | — | — |
-| | MuJoCo Newton (16x) | 240.4 ms | 9.61 ms | 1.7381 mm | 176.42 mm | 29.58 r/s | — | 1.00x |
-| | MuJoCo PGS (16x) | 546.8 ms | 21.87 ms | 1.7382 mm | 176.42 mm | 29.57 r/s | 1.00x | — |
-| | CoreScalar Strict (1x) | 123.0 ms | 4.92 ms | **0.0000 mm** | 182.45 mm | 23.04 r/s | 2.95x | 1.91x |
-| | **CoreScalar Fast (1x)** | **69.6 ms** | **2.78 ms** | **0.0000 mm** | 184.82 mm | 20.84 r/s | **7.86x** | **3.46x** |
-| **6×6×6** (216 / 1,296) | MuJoCo PGS (4x) | 109.7 ms | 4.39 ms | 1.5197 mm | 223.02 mm | 28.43 r/s | — | — |
-| | MuJoCo Newton (16x) | 350.1 ms | 14.00 ms | 1.2069 mm | 222.45 mm | 27.14 r/s | — | 1.00x |
-| | MuJoCo PGS (16x) | 529.1 ms | 21.16 ms | 1.2069 mm | 222.45 mm | 27.07 r/s | 1.00x | — |
-| | CoreScalar Strict (1x) | 149.4 ms | 5.98 ms | **0.0000 mm** | 227.73 mm | 22.22 r/s | 3.55x | 2.52x |
-| | **CoreScalar Fast (1x)** | **67.3 ms** | **2.69 ms** | **0.0000 mm** | 229.04 mm | 18.51 r/s | **7.86x** | **5.20x** |
-| **8×8×8** (512 / 3,072) | MuJoCo PGS (4x) | 322.1 ms | 12.89 ms | 1.4670 mm | 305.44 mm | 23.79 r/s | — | — |
-| | MuJoCo Newton (16x) | 1,130.8 ms | 45.23 ms | 1.2114 mm | 305.22 mm | 23.04 r/s | — | 1.00x |
-| | MuJoCo PGS (16x) | 1,017.6 ms | 40.70 ms | 1.1721 mm | 305.22 mm | 23.03 r/s | 1.00x | — |
-| | CoreScalar Strict (1x) | 351.2 ms | 14.05 ms | **0.0000 mm** | 308.37 mm | 23.23 r/s | 2.91x | 3.54x |
-| | **CoreScalar Fast (1x)** | **183.3 ms** | **7.33 ms** | **0.0000 mm** | 309.00 mm | 21.17 r/s | **5.55x** | **6.17x** |
-
-*Note: Speedup ratios for `Strict` and `Fast` are computed against their respective paired MuJoCo runs (full paired numbers in `docs/benchmarks/results_v3_6_3.json`).*
-
-![Stage 1 Benchmark](docs/charts/stage1_compression_shear.png)
-
----
-
-## Stage 2 — Monodisperse 6-DOF High-Velocity Oblique Impact + Stick-Slip Friction
-
-* **Setup:** `dt = 8.0 ms`, `vz = -2.5 m/s`, `vx = +1.0 m/s`, `mu = 0.5`, 15 frames, `R = 40 mm`, `m = 1.0 kg`. CoreScalar (`4x`) vs. MuJoCo (`1x / 4x / 16x`).
-
-| Grid ($N$ / DOFs) | Mode | Median (ms) | ms/Frame | Max Penet. | COM_z | RMS $\|\omega\|$ | vs. PGS-16x | vs. Newton-16x |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **5×5×5** (125 / 750) | MuJoCo PGS (4x) | 269.4 ms | 17.96 ms | 6.1581 mm | 151.80 mm | 11.16 r/s | — | — |
-| | MuJoCo Newton (16x) | 573.0 ms | 38.20 ms | 1.8177 mm | 155.58 mm | 8.25 r/s | — | 1.00x |
-| | MuJoCo PGS (16x) | 491.7 ms | 32.78 ms | 1.8176 mm | 156.01 mm | 8.19 r/s | 1.00x | — |
-| | CoreScalar Strict (4x) | 223.1 ms | 14.87 ms | **0.0000 mm** | 170.32 mm | 9.24 r/s | 2.19x | 3.54x |
-| | **CoreScalar Fast (4x)** | **112.0 ms** | **7.47 ms** | **0.0000 mm** | 170.50 mm | 15.64 r/s | **4.39x** | **5.12x** |
-| **6×6×6** (216 / 1,296) | MuJoCo PGS (4x) | 425.6 ms | 28.37 ms | 6.0886 mm | 185.87 mm | 6.28 r/s | — | — |
-| | MuJoCo Newton (16x) | 1,363.5 ms | 90.90 ms | 1.5925 mm | 187.66 mm | 4.91 r/s | — | 1.00x |
-| | MuJoCo PGS (16x) | 848.2 ms | 56.54 ms | 1.5924 mm | 187.85 mm | 6.22 r/s | 1.00x | — |
-| | CoreScalar Strict (4x) | 505.9 ms | 33.73 ms | **0.0000 mm** | 193.08 mm | 4.74 r/s | 1.68x | 2.70x |
-| | **CoreScalar Fast (4x)** | **270.1 ms** | **18.01 ms** | **0.0000 mm** | 192.13 mm | 6.94 r/s | **3.14x** | **5.05x** |
-| **8×8×8** (512 / 3,072) | MuJoCo Newton (4x) | 12,072.3 ms | 804.82 ms | 7.0690 mm | 252.89 mm | 8.25 r/s | — | — |
-| | MuJoCo CG (16x) | 747.7 ms | 49.84 ms | 26,257.99 mm | 2,093.32 mm | 1,699.37 r/s | Diverged | Diverged |
-| | MuJoCo Newton (16x) | 10,523.0 ms | 701.53 ms | 1.6359 mm | 252.28 mm | 6.37 r/s | — | 1.00x |
-| | MuJoCo PGS (16x) | 2,299.2 ms | 153.28 ms | 1.6374 mm | 252.43 mm | 6.48 r/s | 1.00x | — |
-| | CoreScalar Strict (4x) | 1,680.4 ms | 112.03 ms | **0.0000 mm** | 265.21 mm | 8.03 r/s | 1.54x | 6.29x |
-| | **CoreScalar Fast (4x)** | **859.8 ms** | **57.32 ms** | **0.0000 mm** | 265.28 mm | 10.23 r/s | **2.67x** | **12.24x** |
-
-![Stage 2 Benchmark](docs/charts/stage2_oblique_impact.png)
-
----
-
-## Stage 3 — Polydisperse 6-DOF Oblique Impact + Compression + Shear
-
-* **Setup:** Dense gravity-settled polydisperse packing with constant material density: $R \in [25, 55]\text{ mm}$ (`2.20x` radius ratio, `10.65x` mass ratio, `51.54x` inertia ratio), `vz = -2.0 m/s`, `vx = +0.8 m/s`, `dt = 8.0 ms`, `mu = 0.5`, 15 frames.
-
-| Grid ($N$ / DOFs) | Mode | Median (ms) | ms/Frame | Max Penet. | COM_z | RMS $\|\omega\|$ | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **5×5×5** (125 / 750) | MuJoCo PGS (4x) | 119.4 ms | 7.96 ms | 12.6386 mm | 146.18 mm | 24.68 r/s | PENETRATED (>50% of $R_{\min}$) |
-| | MuJoCo Newton (16x) | 189.0 ms | 12.60 ms | 2.2087 mm | 147.60 mm | 16.79 r/s | PENETRATED |
-| | MuJoCo PGS (16x) | 466.2 ms | 31.08 ms | 2.0345 mm | 146.30 mm | 18.76 r/s | PENETRATED |
-| | CoreScalar Strict (4x) | 555.2 ms | 37.01 ms | **0.0000 mm** | 154.00 mm | 16.26 r/s | **0-PEN PASS** |
-| | **CoreScalar Fast (4x)** | **477.1 ms** | **31.81 ms** | **0.0000 mm** | 153.53 mm | 18.71 r/s | **0-PEN PASS (0.98x PGS-16x)** |
-| **6×6×6** (216 / 1,296) | MuJoCo PGS (4x) | 195.0 ms | 13.00 ms | 16.2682 mm | 169.13 mm | 24.39 r/s | PENETRATED (>65% of $R_{\min}$) |
-| | MuJoCo Newton (16x) | 276.2 ms | 18.41 ms | 3.6659 mm | 166.72 mm | 25.58 r/s | PENETRATED |
-| | MuJoCo PGS (16x) | 449.1 ms | 29.94 ms | 3.6665 mm | 169.41 mm | 22.43 r/s | PENETRATED |
-| | CoreScalar Strict (4x) | 1,128.2 ms | 75.22 ms | **0.0000 mm** | 179.82 mm | 22.31 r/s | **0-PEN PASS** |
-| | **CoreScalar Fast (4x)** | **711.5 ms** | **47.43 ms** | **0.0000 mm** | 181.79 mm | 22.62 r/s | **0-PEN PASS** |
-| **8×8×8** (512 / 3,072) | MuJoCo CG (4x) | 518.4 ms | 34.56 ms | 7,454.12 mm | 650.21 mm | 597.01 r/s | DIVERGED |
-| | MuJoCo PGS (4x) | 509.0 ms | 33.93 ms | 13.3937 mm | 227.83 mm | 35.12 r/s | PENETRATED (>53% of $R_{\min}$) |
-| | MuJoCo Newton (16x) | 770.7 ms | 51.38 ms | 3.6298 mm | 227.57 mm | 33.00 r/s | PENETRATED |
-| | MuJoCo PGS (16x) | 1,325.1 ms | 88.34 ms | 3.0375 mm | 228.15 mm | 30.76 r/s | PENETRATED |
-| | CoreScalar Strict (4x) | 2,699.9 ms | 180.00 ms | **0.0000 mm** | 243.05 mm | 27.90 r/s | **0-PEN PASS** |
-| | **CoreScalar Fast (4x)** | **2,521.7 ms** | **168.12 ms** | **0.0000 mm** | 243.69 mm | 27.32 r/s | **0-PEN PASS** |
-
-![Stage 3 Benchmark](docs/charts/stage3_polydisperse_safety.png)
-
----
-
-## Repository Contents
+## Repository Structure (Public Release)
 
 ```text
-.
-├── README.md
-├── LICENSE
+CoreScalar_DEM_v1.0.0_GitHub_Public/
+├── README.md                              # English overview & benchmark scorecard
+├── README_KR.md                           # Korean documentation mirror
+├── LICENSE                                # Proprietary & Commercial Evaluation License
+├── SECURITY_AND_EVALUATION.md             # IP security & AES-256 encrypted PoC policy
+├── CHANGELOG.md                           # v1.0.0 release notes
+├── SHA256SUMS.txt                         # Cryptographic manifest of all public files
 ├── include/
-│   └── cs_6dof.h                                  # Public C99 ABI interface header
+│   ├── cs_dem.h                           # Frozen 15-symbol public C99 ABI header
+│   ├── cs_dem_presets.h                   # 5 industrial DEM/robotics presets
+│   └── cs_dem_cosim_bridge.h              # ROS 2 / MuJoCo / Unity / ESKF zero-copy bridges
+├── bindings/
+│   ├── cpp/cs_dem_raii.hpp                # Header-only C++17 RAII 0-Heap wrapper
+│   └── python/corescalar_dem.py           # Pure Python ctypes OEM wrapper (4-SO parity)
+├── examples/
+│   ├── CMakeLists.txt                     # Drop-in CMake template linking evaluation binaries
+│   ├── ex01_hopper_discharge.c            # Conical hopper discharge & 6-axis wall load
+│   ├── ex02_rotating_drum.c               # 20 RPM rotating drum with 4 OBB lifters
+│   └── ex03_gripper_cosim.c               # 100 Hz 2-jaw OBB gripper + Stale-Hold guard
 └── docs/
-    ├── benchmarks/
-    │   ├── results_v3_6_3.json                    # Full paired MuJoCo 4.1.0 vs. CoreScalar dataset
-    │   ├── summary_v3_6_3.csv                     # Flat spreadsheet summary
-    │   ├── cpp17_native_audit_v3_6_3.json         # Native C++17 binary audit & Pro-vs-Eval parity
-    │   └── cpp17_pro_vs_eval_v3_6_3.csv           # Pro vs. Eval runtime & bit-exactness table
-    └── charts/
-        ├── overview_512_spheres.png               # Speedup & 512-sphere penetration overview
-        ├── stage1_compression_shear.png           # Stage 1 execution time & penetration audit
-        ├── stage2_oblique_impact.png              # Stage 2 oblique impact time & penetration audit
-        ├── stage3_polydisperse_safety.png         # Stage 3 polydisperse stability & penetration audit
-        └── cpp17_pro_vs_eval_parity.png           # Native C++17 Pro vs. Eval parity & binary footprint
+    ├── INTEGRATION_GUIDE_EN.md            # OEM C99 / C++17 / Python / CMake guide (EN)
+    ├── INTEGRATION_GUIDE_KO.md            # OEM integration guide (KR)
+    ├── EVALUATION_REQUEST_TEMPLATE.md     # Corporate PoC request template
+    ├── BENCHMARK_REPORT_EN.md             # Full transparent benchmark report (EN)
+    ├── BENCHMARK_REPORT_KO.md             # Full transparent benchmark report (KR)
+    ├── benchmarks/                        # Verbatim Colab JSON & CSV benchmark logs
+    └── charts/                            # 300 DPI publication charts (fig1–fig4)
 ```
 
 ---
 
-## Requesting a Serialized Evaluation Package (PoC)
+## Requesting an AES-256 Encrypted Evaluation Binary & Commercial Licensing
 
-Prebuilt, serialized, AES-256 encrypted **Native C++17 Evaluation SDK** packages (including the C99 header, stripped `.so` library, SHA-256 integrity checksum, Python `ctypes` loader, and MuJoCo benchmark harness) are available upon request for robotics, DEM, and physics simulation teams.
+Prebuilt evaluation libraries (`libcs_dem_cpu.so`, `libcs_dem_lite.so`, `libcs_dem_mt.so`, `libcs_dem_cuda.so`, static `.a`, or cross-compiled Windows/ARM64/RTOS binaries) are issued individually upon request as **serialized, AES-256 encrypted `.7z` / `.zip` archives** with SHA-256 verification checksums and organization-bound `license_blob_t` credentials. See [`SECURITY_AND_EVALUATION.md`](SECURITY_AND_EVALUATION.md) and [`docs/EVALUATION_REQUEST_TEMPLATE.md`](docs/EVALUATION_REQUEST_TEMPLATE.md).
 
-* **Email:** `k.jung@corescalar.com`
-* **Website:** `https://corescalar.com`
-* **Information to include:** Organization name, target platform (`Linux x86_64`, custom builds for `Linux ARM64` / `Windows x64` upon request), preferred preset (`Dual`, `Fast`, or `Strict`), and evaluation use case.
+- **Company:** CoreScalar Inc. *(NVIDIA Inception Program Member)*, Sejong-si, Republic of Korea
+- **Website:** [https://corescalar.com](https://corescalar.com)
+- **Technical Evaluation & Licensing Contact:** **`k.jung@corescalar.com`**
+- **ORCID:** [https://orcid.org/0009-0007-7283-2083](https://orcid.org/0009-0007-7283-2083)
 
 ---
 
-*Copyright (c) 2026 CoreScalar Inc. All rights reserved. Patent pending.*
+## License, IP & Legal Notice
+
+- **All Rights Reserved / Proprietary Notice:** All documentation, benchmark reports, charts, and public interface headers in this repository are provided strictly for technical evaluation and integration reference only. Commercial use, redistribution, modification, and creation of derivative works are strictly prohibited without prior written authorization from CoreScalar Inc. No open-source license (MIT, Apache-2.0, BSD, GPL, etc.) is granted.
+- **Binary-Only & No Reverse Engineering:** Core engine source code is not disclosed. Software engines are provided solely as target-specific binaries under a separate written agreement. Reverse engineering, decompilation, disassembly, and algorithm extraction are strictly prohibited.
+- **Patent Pending Notice:** Technologies and architectures described in this repository are the subject of pending patent applications in the Republic of Korea (Patent Pending).
+
+**Copyright © 2026 CoreScalar Inc. (Jung, Kiman). All Rights Reserved. Patent Pending.**

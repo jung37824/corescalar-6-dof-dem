@@ -1,25 +1,42 @@
-CoreScalar 6-DOF Native C++17 SDK — Benchmark & Interface Publication License
-Copyright (c) 2026 CoreScalar Inc. All rights reserved.
+CoreScalar DEM Engine (cs_dem v1.0.0)
+Copyright (c) 2026 CoreScalar Inc. (Jung, Kiman). All rights reserved.
 
-1. Permitted Use of Published Artifacts:
-   The benchmark datasets (JSON/CSV), charts (PNG), documentation (README.md),
-   and public C interface header (include/cs_6dof.h) in this repository may be
-   viewed, referenced, and cited for technical evaluation and academic or
-   engineering attribution with proper credit to CoreScalar Inc.
+PROPRIETARY AND COMMERCIAL EVALUATION LICENSE
 
-2. Proprietary Engine & Intellectual Property:
-   The CoreScalar 6-DOF simulation engine, underlying mathematical formulations,
-   compiled binary libraries (Commercial Pro and Serialized Evaluation builds),
-   and associated tooling are proprietary and patent-pending intellectual property
-   of CoreScalar Inc. No license to use, copy, modify, reverse engineer,
-   decompile, or redistribute the engine or binaries is granted by this repository.
+1. Scope of Public Repository Materials
+   The public C99 ABI headers (`include/cs_dem.h`, `include/cs_dem_presets.h`,
+   `include/cs_dem_cosim_bridge.h`), OEM language bindings (`bindings/cpp/cs_dem_raii.hpp`,
+   `bindings/python/corescalar_dem.py`), quickstart integration examples (`examples/`),
+   verified benchmark datasets/charts (`docs/benchmarks/`, `docs/charts/`), and
+   documentation (`README*.md`, `docs/`) are provided solely for technical evaluation,
+   interface review, academic or commercial citation, and integration planning with
+   the CoreScalar DEM Engine (`libcs_dem_cpu`, `libcs_dem_lite`, `libcs_dem_mt`,
+   `libcs_dem_cuda`).
 
-3. Evaluation & Commercial Licensing:
-   Access to serialized Native C++17 evaluation packages or commercial production
-   licenses is governed by a separate Evaluation Agreement or Commercial License
-   Agreement executed with CoreScalar Inc.
+2. Proprietary Engine Software, Trade Secrets & Restrictions
+   - Core C99/CUDA engine source code, prebuilt evaluation/production binaries,
+     and underlying mathematical algorithms constitute confidential trade secrets
+     and proprietary intellectual property subject to pending patent applications
+     in the Republic of Korea (Patent Pending) owned by CoreScalar Inc.
+   - No open-source license (MIT, Apache-2.0, BSD, GPL, or similar) is granted.
+     Commercial use, redistribution, modification, and creation of derivative works
+     of any public or private repository material are strictly prohibited without
+     prior written authorization from CoreScalar Inc.
+   - Binary-Only & No Reverse Engineering: Core engine software is provided solely
+     in target-specific binary form under a separate written agreement. No license—
+     express, implied, or by estoppel—is granted to reverse-engineer, decompile,
+     disassemble, attempt to extract algorithms or source code, circumvent embedded
+     evaluation guardrails (`license_blob_t`), redistribute, or deploy any CoreScalar
+     binary in production or commercial services without a separate written Evaluation
+     Agreement or Commercial License Agreement executed with CoreScalar Inc.
 
-4. Contact:
-   CoreScalar Inc.
-   Email   : k.jung@corescalar.com
-   Website : https://corescalar.com
+3. On-Request Encrypted Evaluation SDK & Commercial Licensing
+   Serialized, AES-256 encrypted evaluation binaries (Linux x86_64 / ARM64-Jetson /
+   Windows x64 / embedded RTOS static libraries / NVIDIA CUDA) and commercial OEM
+   royalty or site licenses are available directly from CoreScalar Inc.
+
+   Organization : CoreScalar Inc. (NVIDIA Inception Program Member)
+   Location     : Sejong-si, Republic of Korea
+   Website      : https://corescalar.com
+   Contact      : k.jung@corescalar.com
+   ORCID        : https://orcid.org/0009-0007-7283-2083
